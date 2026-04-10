@@ -8,7 +8,6 @@ import { exceptionsMiddleware } from "./middlewares/exceptions.middleware";
 import { requestLogger } from "./middlewares";
 import { trimMiddleware } from "./middlewares/trim.middleware";
 import { Alter } from "./utils/alterTables";
-import { worker } from "cluster";
 import workerPool from "./shared/workers/workerPool";
 import path from "path";
 
@@ -56,26 +55,27 @@ const createApp = (): Application => {
   });
 
   // non-blocking
-  // app.get("/non-blocking", async (req, res) => {
-  //   try {
-  //     // Perform non-blocking operations here
+  app.get("/non-blocking", async (req, res) => {
+    try {
+      // Perform non-blocking operations here
 
-  //     res.json({ message: "Non-blocking operation completed successfully" });
-  //   } catch (error) {
-  //     console.error("Error in non-blocking operation:", error);
-  //     res.status(500).json({ error: error });
-  //   }
-  // });
-  // app.get("/blocking", async (req, res) => {
-  //   // Perform blocking operations here
-  //   let result = await workerPool.run(
-  //     {},
-  //     {
-  //       filename: path.resolve(__dirname, "./shared/workers/counter.worker.ts"),
-  //     },
-  //   );
-  //   res.send(result);
-  // });
+      res.json({ message: "Non-blocking operation completed successfully" });
+    } catch (error) {
+      console.error("Error in non-blocking operation:", error);
+      res.status(500).json({ error: error });
+    }
+  });
+  // blocking
+  app.get("/blocking", async (req, res) => {
+    // Perform blocking operations here
+    let result = await workerPool.run(
+      {},
+      {
+        filename: path.resolve(__dirname, "./shared/workers/counter.worker.ts"),
+      },
+    );
+    res.send(result);
+  });
 
   // 404 handler
   app.use((_req: Request, res: Response) => {

@@ -1,21 +1,22 @@
 import "dotenv/config";
+import cluster from "cluster";
+import os from "os";
 import createApp from "./app";
 // import _sequelize, { testConnection } from "./config/database";
 import redis from "./services/redis.service";
 import { testConnection } from "./config/database";
 
 const PORT = process.env.PORT || 8000;
+const numCPUs = os.cpus().length;
 
-const startServer = async (): Promise<void> => {
+const startWorker = async (): Promise<void> => {
   try {
-    // Test database connection
+    // Test database connection (each worker gets its own connection)
     await testConnection();
-    console.log("✅ Database connection established successfully.");
-    
+    console.log(`✅ Worker ${process.pid} — Database connection established.`);
+
     // Test Redis connection (before starting the server add redis env variables in .env file)
     // await redis.isReady();
-
-
 
     // // Sync database (use with caution in production)
     // // In production, use migrations instead
@@ -28,15 +29,33 @@ const startServer = async (): Promise<void> => {
     const app = createApp();
 
     app.listen(PORT, () => {
-      console.log(`🚀 Server is running on http://localhost:${PORT}`);
-      console.log(`📊 Health check: http://localhost:${PORT}/health`);
-      console.log(`🔗 API Base URL: http://localhost:${PORT}/api`);
+      console.log(`🚀 Worker ${process.pid} listening on http://localhost:${PORT}`);
     });
   } catch (error) {
-    console.error("❌ Failed to start server:", error);
+    console.error(`❌ Worker ${process.pid} failed to start:`, error);
     process.exit(1);
   }
 };
+
+if (cluster.isPrimary) {
+  console.log(`🧠 Primary ${process.pid} starting ${numCPUs} workers...`);
+  console.log(`📊 Health check: http://localhost:${PORT}/health`);
+  console.log(`🔗 API Base URL: http://localhost:${PORT}/api`);
+
+  // Fork workers
+  for (let i = 0; i < numCPUs; i++) {
+    cluster.fork();
+  }
+
+  // Restart worker if it dies
+  cluster.on("exit", (worker, code, signal) => {
+    console.log(`💀 Worker ${worker.process.pid} died (code: ${code}, signal: ${signal}). Restarting...`);
+    cluster.fork();
+  });
+} else {
+  // Workers run the actual server
+  startWorker();
+}
 
 // Handle uncaught exceptions
 process.on("uncaughtException", (error) => {
@@ -49,5 +68,3 @@ process.on("unhandledRejection", (reason, promise) => {
   console.error("Unhandled Rejection at:", promise, "reason:", reason);
   process.exit(1);
 });
-
-startServer();
