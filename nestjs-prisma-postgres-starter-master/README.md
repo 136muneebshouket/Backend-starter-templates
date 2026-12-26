@@ -2838,11 +2838,6 @@ docker compose logs -f
 - Write tests for new features
 - Update documentation as needed
 
----
-
-## 📄 License
-
-This project is [MIT licensed](LICENSE).
 
 ---
 
@@ -2867,12 +2862,3 @@ This project is [MIT licensed](LICENSE).
 - [JWT.io](https://jwt.io/) - JWT Debugger
 - [Redis Commands](https://redis.io/commands/)
 
----
-
-<p align="center">Made with ❤️ by <a href="https://github.com/the-pujon">Pujon Das Auvi</a></p>
-
-<p align="center">
-  <a href="https://github.com/the-pujon/nestjs-prisma-postgres-starter">⭐ Star this repo</a> •
-  <a href="https://github.com/the-pujon/nestjs-prisma-postgres-starter/issues">🐛 Report Bug</a> •
-  <a href="https://github.com/the-pujon/nestjs-prisma-postgres-starter/issues">✨ Request Feature</a>
-</p>
