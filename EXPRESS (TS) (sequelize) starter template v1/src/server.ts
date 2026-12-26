@@ -7,7 +7,7 @@ import redis from "./services/redis.service";
 import { testConnection } from "./config/database";
 
 const PORT = process.env.PORT || 8000;
-const numCPUs = os.cpus().length;
+const numCPUs = os.cpus().length; // 8
 
 const startWorker = async (): Promise<void> => {
   try {

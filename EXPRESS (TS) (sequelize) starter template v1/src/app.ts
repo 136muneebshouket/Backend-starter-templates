@@ -8,6 +8,7 @@ import { exceptionsMiddleware } from "./middlewares/exceptions.middleware";
 import { requestLogger } from "./middlewares";
 import { trimMiddleware } from "./middlewares/trim.middleware";
 import { Alter } from "./utils/alterTables";
+
 import workerPool from "./shared/workers/workerPool";
 import path from "path";
 
@@ -74,7 +75,15 @@ const createApp = (): Application => {
         filename: path.resolve(__dirname, "./shared/workers/counter.worker.ts"),
       },
     );
+
     res.send(result);
+
+    // example of single threading ///
+    // let counter = 0;
+    // for (let i = 0; i < 20_000_000_000; i++) {
+    //   counter += i;
+    // }
+    // res.send(counter);
   });
 
   // 404 handler
